@@ -85,12 +85,14 @@ function images(poses) {
   </svg><figcaption>${poses.length === 1 ? 'Position à tenir' : i ? '2. Effort' : '1. Départ'}</figcaption></figure>`).join('');
 }
 
-export function htmlTutos(mode) {
-  return Object.entries(TUTOS).map(([cle, t]) => `<details ${cle === mode ? 'open' : ''}>
-    <summary>${EXERCICES[cle]}</summary>
-    <div class="poses">${images(t.poses)}</div>
+// Dessin seul (position d'effort), pour les cartes d'accueil.
+export const vignette = cle => images(TUTOS[cle].poses).match(/<svg[\s\S]*?<\/svg>/g).at(-1);
+
+export function htmlTuto(cle) {
+  const t = TUTOS[cle];
+  return `<div class="poses">${images(t.poses)}</div>
     <ol>${t.etapes.map(e => `<li>${e}</li>`).join('')}</ol>
     <p><b>Caméra :</b> ${t.place}</p>
     <p><a href="https://www.youtube.com/results?search_query=${encodeURIComponent('tuto ' + EXERCICES[cle].replace(' (s)', '') + ' technique débutant')}" target="_blank" rel="noopener">▶ Voir des vidéos sur YouTube</a></p>
-  </details>`).join('');
+  `;
 }
