@@ -14,7 +14,7 @@ export const EXERCICES = {
 };
 
 const EP = [11, 12], COUDE = [13, 14], POIGNET = [15, 16], HANCHE = [23, 24], GENOU = [25, 26], CHEVILLE = [27, 28];
-const VU = 0.5;
+const VU = 0.4;
 
 function angle(a, b, c) {
   const u = [a.x - b.x, a.y - b.y, (a.z || 0) - (b.z || 0)];
@@ -33,7 +33,8 @@ export function mesurer(img, world = img) {
   const angles = (A, B, C) => [0, 1].map(s =>
     vu(A[s]) && vu(B[s]) && vu(C[s]) ? angle(world[A[s]], world[B[s]], world[C[s]]) : null);
 
-  if (!(vu(11) || vu(12)) || !(vu(23) || vu(24))) return null;
+  // Seules les épaules sont indispensables : de face en pompes, les hanches sont cachées.
+  if (!(vu(11) || vu(12))) return null;
   const ep = milieu(img, EP), ha = milieu(img, HANCHE);
   const tronc = Math.hypot(ep.x - ha.x, ep.y - ha.y) || 1;
   const genoux = angles(HANCHE, GENOU, CHEVILLE);
@@ -43,7 +44,12 @@ export function mesurer(img, world = img) {
   // Hauteurs relatives en « longueurs de tronc », positif = vers le bas.
   const rel = (I, J) => moyenne([0, 1].filter(s => vu(I[s]) && vu(J[s])).map(s => (img[I[s]].y - img[J[s]].y) / tronc));
 
+  const largeurPx = vu(11) && vu(12) ? Math.max(1, Math.abs(img[11].x - img[12].x)) : null;
+
   return {
+    hanchesVues: vu(23) || vu(24),
+    // Hauteur des épaules au-dessus des mains, en largeurs d'épaules (utile de face).
+    hMains: largeurPx && moyenne([0, 1].filter(s => vu(POIGNET[s])).map(s => (img[POIGNET[s]].y - img[EP[s]].y) / largeurPx)),
     incl: Math.atan2(Math.abs(ep.x - ha.x), ha.y - ep.y) * 180 / Math.PI, // 0 = debout, 90 = allongé
     genoux, genou: moyenne(genoux.filter(v => v !== null)),
     coude: moyenne(coudes.filter(v => v !== null)),
@@ -57,7 +63,9 @@ export function mesurer(img, world = img) {
   };
 }
 
-const debout = m => m.incl < 50 && (m.chevilleHa === null || m.chevilleHa > 0.8);
+// Au sol : buste couché (profil) ou épaules bien plus larges que le buste apparent (face).
+const auSol = m => m.incl > 55 || ((m.largeurEp ?? 0) > 1 && m.hMains > 0.2);
+const debout = m => !auSol(m) && m.incl < 50 && (m.chevilleHa === null || m.chevilleHa > 0.8);
 const jambesTendues = m => debout(m) && (m.genou === null || m.genou > 150);
 const ok = (...v) => v.every(x => x !== null);
 const deFace = m => (m.largeurEp ?? 0) > 0.5;
@@ -65,46 +73,48 @@ const deFace = m => (m.largeurEp ?? 0) > 0.5;
 // Chaque règle renvoie 'depart', 'effort' ou null (entre les deux / non applicable).
 const REGLES = {
   squat(m) {
-    if (!debout({ ...m, chevilleHa: null }) || !ok(m.genou) || ((m.ecartPieds ?? 0) > 1.3 && !deFace(m))) return null;
+    if (!debout({ ...m, chevilleHa: null }) || !ok(m.genou) || ((m.ecartPieds ?? 0) > 1 && !deFace(m))) return null;
     const g = m.genoux.filter(v => v !== null);
-    if (g.every(a => a < 115)) return 'effort';
-    return g.every(a => a > 155) ? 'depart' : null;
+    if (g.every(a => a < 120)) return 'effort';
+    return g.every(a => a > 150) ? 'depart' : null;
   },
   fente(m) {
     if (m.incl > 45 || !ok(m.genou, m.ecartPieds) || deFace(m)) return null;
-    if (m.ecartPieds > 1.3 && Math.min(...m.genoux.filter(v => v !== null)) < 115) return 'effort';
-    return m.genou > 155 ? 'depart' : null;
+    if (m.ecartPieds > 1 && Math.min(...m.genoux.filter(v => v !== null)) < 115) return 'effort';
+    return m.genou > 150 ? 'depart' : null;
   },
-  pompe(m) {
-    if (m.incl < 55 || !ok(m.coude, m.poignetEp) || m.poignetEp < 0.25) return null;
-    if (m.coude < 100) return 'effort';
-    return m.coude > 150 ? 'depart' : null;
+  // manuel : « Pompes » choisi dans la liste, on n'exige plus de reconnaître la posture.
+  pompe(m, manuel) {
+    if ((!manuel && !auSol(m)) || !ok(m.coude, m.hMains) || m.hMains < 0.1) return null;
+    const face = deFace(m);
+    if (m.coude < 110 || (face && m.hMains < 0.65)) return 'effort';
+    return m.coude > (face ? 135 : 145) && (!face || m.hMains > 0.9) ? 'depart' : null;
   },
   abdo(m) {
     if (!ok(m.chevilleHa, m.genou) || Math.abs(m.chevilleHa) > 0.9 || m.genou > 150) return null;
-    if (m.incl < 45) return 'effort';
-    return m.incl > 68 ? 'depart' : null;
+    if (m.incl < 55) return 'effort';
+    return m.incl > 70 ? 'depart' : null;
   },
   jack(m) {
-    if (m.incl > 35 || !ok(m.poignetEp, m.ecartPieds)) return null;
+    if (auSol(m) || m.incl > 35 || !ok(m.poignetEp, m.ecartPieds)) return null;
     if (m.poignetEp < -0.4 && m.ecartPieds > 0.9) return 'effort';
     return m.poignetEp > 0.5 && m.ecartPieds < 0.7 ? 'depart' : null;
   },
   genou(m) {
-    if (m.incl > 35 || !ok(...m.cuisses) || (m.ecartPieds ?? 0) > 1) return null;
+    if (auSol(m) || m.incl > 35 || !ok(...m.cuisses) || (m.ecartPieds ?? 0) > 1) return null;
     const [a, b] = m.cuisses;
-    if (Math.min(a, b) < 0.35 && Math.max(a, b) > 0.7) return 'effort';
+    if (Math.min(a, b) < 0.45 && Math.max(a, b) > 0.7) return 'effort';
     return a > 0.7 && b > 0.7 ? 'depart' : null;
   },
   curl(m) {
     if (!jambesTendues(m) || !ok(m.coude, m.coudeEp) || m.coudeEp < 0.4) return null;
-    if (m.coude < 60) return 'effort';
-    return m.coude > 145 ? 'depart' : null;
+    if (m.coude < 70) return 'effort';
+    return m.coude > 140 ? 'depart' : null;
   },
   epaule(m) {
     if (!jambesTendues(m) || !ok(m.coude, m.poignetEp, m.coudeEp) || (m.ecartPieds ?? 0) > 1) return null;
-    if (m.poignetEp < -0.7 && m.coude > 150) return 'effort';
-    return m.coude < 100 && m.coudeEp < 0.45 && m.poignetEp < 0.2 ? 'depart' : null;
+    if (m.poignetEp < -0.5 && m.coude > 145) return 'effort';
+    return m.coude < 110 && m.coudeEp < 0.45 && m.poignetEp < 0.2 ? 'depart' : null;
   },
 };
 
@@ -120,7 +130,20 @@ export class Compteur {
     for (const [k, v] of Object.entries(m)) {
       out[k] = Array.isArray(v) ? v.map((x, i) => mix(x, p?.[k][i])) : mix(v, p?.[k]);
     }
+    out.hanchesVues = m.hanchesVues;
     return this.lisse = out;
+  }
+
+  // Texte d'aide affiché en direct.
+  conseil(mode) {
+    const m = this.lisse;
+    if (!m || mode === 'auto' || mode === 'gainage') return '';
+    const e = this.etats[mode];
+    const bras = ['pompe', 'curl', 'epaule'].includes(mode);
+    const v = bras ? m.coude : m.genou;
+    const angle = v == null || ['jack', 'abdo'].includes(mode) ? '' : ` · ${bras ? 'coude' : 'genou'} ${Math.round(v)}°`;
+    const texte = e?.phase === 'effort' ? 'Reviens au départ' : e?.phase === 'depart' ? 'Prêt, fais le mouvement' : 'Mets-toi en position de départ';
+    return texte + angle;
   }
 
   // mode : 'auto' ou une clé d'EXERCICES ; t en millisecondes.
@@ -146,7 +169,7 @@ export class Compteur {
     for (const [nom, regle] of Object.entries(REGLES)) {
       if (mode !== 'auto' && mode !== nom) continue;
       const e = this.etats[nom] ??= { phase: null, vu: null, n: 0, debut: 0 };
-      const r = regle(m);
+      const r = nom === 'pompe' || m.hanchesVues ? regle(m, mode === nom) : null;
       e.n = r && r === e.vu ? e.n + 1 : 1;
       e.vu = r;
       if (!r || e.n < 2 || r === e.phase) continue; // 2 images de suite pour valider

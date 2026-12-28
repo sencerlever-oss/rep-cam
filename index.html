@@ -30,13 +30,19 @@
   nav { display:flex; gap:8px; overflow-x:auto; padding:10px 12px; scrollbar-width:none; flex:none; }
   button { font:inherit; font-weight:600; border:0; border-radius:99px; padding:12px 16px; background:var(--carte); color:var(--texte); white-space:nowrap; }
   button.actif, button.fort { background:var(--accent); color:#10130a; }
-  footer { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:0 12px 10px; flex:none; }
+  footer { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; padding:0 12px 10px; flex:none; }
   footer button { padding:12px 4px; font-size:14px; }
   dialog { margin:auto; width:min(92vw,420px); max-height:80dvh; border:0; border-radius:18px; padding:20px; background:var(--carte); color:var(--texte); }
   dialog::backdrop { background:#000b; }
   dialog h2 { margin-bottom:10px; }
   dialog h3 { margin:14px 0 4px; font-size:14px; color:var(--doux); }
   dialog div.l { display:flex; justify-content:space-between; padding:4px 0; }
+  .poses { display:flex; gap:8px; }
+  .poses figure { flex:1; background:var(--fond); border-radius:12px; padding:6px; text-align:center; font-size:13px; color:var(--doux); }
+  .poses svg { width:100%; height:150px; }
+  dialog ol { padding-left:20px; margin:8px 0; }
+  dialog a { color:var(--accent); }
+  dialog summary { padding:10px 0; font-weight:700; }
   dialog button { margin-top:16px; width:100%; background:var(--accent); color:#10130a; }
 </style>
 </head>
@@ -67,11 +73,15 @@
   <button id="camera">Caméra</button>
   <button id="son">Voix : oui</button>
   <button id="bilan">Bilan</button>
+  <button id="tuto">Tutos</button>
 </footer>
 <dialog id="dlg"><h2>Mes séances</h2><div id="histo"></div><form method="dialog"><button>Fermer</button></form></dialog>
 
+<dialog id="dlgTuto"><h2>Tutos</h2><div id="tutos"></div><form method="dialog"><button>Fermer</button></form></dialog>
+
 <script type="module">
 import { EXERCICES, mesurer, Compteur } from './detect.js';
+import { htmlTutos } from './tutos.js';
 
 const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODELE = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
@@ -163,8 +173,8 @@ function boucle() {
     traits(points);
     m = mesurer(points.map(p => ({ x: p.x * w, y: p.y * h, visibility: p.visibility })), res.worldLandmarks[0]);
   }
-  $('etat').textContent = m ? '' : 'Recule pour que ton corps soit entièrement visible';
   const fait = compteur.ajouter(m, mode, t);
+  $('etat').textContent = m ? compteur.conseil(mode) : 'Recule pour que ton corps soit visible';
   if (fait) {
     const d = duJour();
     d[fait] = (d[fait] || 0) + 1;
@@ -217,6 +227,12 @@ $('bilan').onclick = () => {
     Object.entries(histo[k]).map(([ex, v]) => `<div class="l"><span>${EXERCICES[ex]}</span><b>${v}</b></div>`).join('')
   ).join('') : '<p>Aucune répétition pour l’instant.</p>';
   $('dlg').showModal();
+};
+
+$('tuto').onclick = () => {
+  $('tutos').innerHTML = htmlTutos(mode);
+  $('dlgTuto').showModal();
+  $('dlgTuto').scrollTop = 0;
 };
 
 afficher();

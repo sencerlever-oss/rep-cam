@@ -79,3 +79,23 @@ const s = new Compteur(), vus = [];
 });
 assert.deepEqual(vus.filter(Boolean), ['squat'], 'squat large');
 console.log('cas limites ok');
+
+// Pompes de face, hanches cachées.
+function faceSol(k) {
+  const img = Array.from({ length: 33 }, () => ({ x: 0, y: 0, visibility: 0 }));
+  const L = (a, b) => a + (b - a) * k;
+  [0, 1].forEach(i => {
+    const g = i ? 1 : -1, pt = (x, y, v = 1) => ({ x: 300 + g * x, y, visibility: v });
+    img[11 + i] = pt(40, L(200, 260)); img[13 + i] = pt(L(50, 90), L(250, 265));
+    img[15 + i] = pt(55, 300); img[23 + i] = pt(20, L(185, 245), 0.2);
+  });
+  return img;
+}
+for (const mode of ['pompe', 'auto']) {
+  const f = new Compteur(); let n = [], t = 0;
+  for (let rep = 0; rep < 3; rep++) for (let i = 0; i < 40; i++) {
+    n.push(f.ajouter(mesurer(faceSol(Math.min(1, Math.max(0, (i < 20 ? i - 5 : 35 - i) / 10)))), mode, t += 50));
+  }
+  assert.deepEqual(n.filter(Boolean), ['pompe', 'pompe', 'pompe'], 'pompes de face ' + mode);
+}
+console.log('pompes de face ok');
