@@ -70,7 +70,7 @@ function corps(pose) {
   return { traits, membres, tete };
 }
 
-const ligne = (traits, couleur) => `<path d="${traits.map(([a, b]) => `M${a.map(Math.round)}L${b.map(Math.round)}`).join('')}" fill="none" stroke="${couleur}" stroke-width="9" stroke-linecap="round"/>`;
+const ligne = (traits, couleur) => `<path d="${traits.map(([a, b]) => `M${a.map(Math.round)}L${b.map(Math.round)}`).join('')}" fill="none" style="stroke:${couleur}" stroke-width="9" stroke-linecap="round"/>`;
 
 function images(poses) {
   const dessins = poses.map(corps);
@@ -79,9 +79,9 @@ function images(poses) {
   const x = Math.min(...xs) - 10, y = Math.min(...ys) - 10, sol = Math.max(...ys) + 4;
   const vue = [x, y, Math.max(...xs) + 10 - x, sol + 6 - y].map(Math.round).join(' ');
   return dessins.map((d, i) => `<figure><svg viewBox="${vue}" aria-hidden="true">
-    <path d="M${x} ${sol}h2000" stroke="#444" stroke-width="3"/>
-    ${ligne(d.traits, '#c6f432')}${ligne(d.membres, '#fff')}
-    <circle cx="${d.tete[0]}" cy="${d.tete[1]}" r="17" fill="#c6f432"/>
+    <path d="M${x} ${sol}h2000" style="stroke:var(--sol,#8890b5)" stroke-width="3"/>
+    ${ligne(d.traits, 'var(--corps,#2436d9)')}${ligne(d.membres, 'var(--bras,#ff6038)')}
+    <circle cx="${d.tete[0]}" cy="${d.tete[1]}" r="17" style="fill:var(--corps,#2436d9)"/>
   </svg><figcaption>${poses.length === 1 ? 'Position à tenir' : i ? '2. Effort' : '1. Départ'}</figcaption></figure>`).join('');
 }
 

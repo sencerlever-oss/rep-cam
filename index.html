@@ -2,429 +2,110 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#0d0f12">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2436d9">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rep Cam">
 <title>Rep Cam</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<style>
-  :root { --fond:#0d0f12; --carte:#181c22; --bord:#262c35; --texte:#f4f5f7; --doux:#9aa3ae; --accent:#c6f432; --encre:#10130a; }
-  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
-  [hidden] { display:none !important; }
-  html,body { background:var(--fond); color:var(--texte); font:16px/1.45 system-ui,sans-serif; overscroll-behavior:none; }
-  button { font:inherit; font-weight:600; border:0; border-radius:16px; padding:14px 18px; background:var(--carte); color:var(--texte); cursor:pointer; }
-  button:active { transform:scale(.97); }
-  .fort { background:var(--accent); color:var(--encre); }
-
-  .page { max-width:520px; margin:auto; padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 100px); }
-  h1 { font-size:30px; line-height:1.15; }
-  h2 { font-size:22px; }
-  .sous { color:var(--doux); margin-top:4px; }
-  .resume { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:18px 0; }
-  .resume div { background:var(--carte); border-radius:16px; padding:12px 14px; color:var(--doux); font-size:13px; }
-  .resume b { display:block; font-size:28px; color:var(--texte); font-variant-numeric:tabular-nums; }
-  #auto { width:100%; text-align:left; padding:18px; font-size:19px; }
-  #auto small { display:block; font-weight:500; font-size:13px; opacity:.75; }
-  .titre { margin:22px 0 10px; font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--doux); }
-  #grille { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  #grille button { display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px 8px; border:1px solid var(--bord); }
-  #grille svg { width:100%; height:78px; }
-  #grille span { font-size:14px; }
-  #grille small { color:var(--doux); font-size:12px; font-weight:500; }
-
-  nav { position:fixed; left:0; right:0; bottom:0; display:flex; gap:8px; padding:10px 18px calc(env(safe-area-inset-bottom) + 10px); background:var(--fond); border-top:1px solid var(--bord); }
-  nav button { flex:1; background:transparent; color:var(--doux); }
-  nav button.actif { background:var(--carte); color:var(--accent); }
-
-  #semaine { display:flex; align-items:flex-end; gap:8px; height:150px; margin:18px 0; background:var(--carte); border-radius:16px; padding:12px; }
-  #semaine div { flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; font-size:11px; color:var(--doux); }
-  #semaine i { width:100%; background:var(--accent); border-radius:6px; min-height:3px; }
-  .jour { background:var(--carte); border-radius:16px; padding:12px 14px; margin-bottom:10px; }
-  .jour h3 { font-size:13px; color:var(--doux); margin-bottom:4px; text-transform:capitalize; }
-  .l { display:flex; justify-content:space-between; padding:3px 0; }
-
-  dialog { width:100%; max-width:520px; max-height:88dvh; margin:auto auto 0; border:0; border-radius:24px 24px 0 0; background:var(--carte); color:var(--texte); padding:20px 18px calc(env(safe-area-inset-bottom) + 18px); }
-  dialog::backdrop { background:#000b; }
-  .tete { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
-  .rond { width:44px; height:44px; padding:0; border-radius:50%; background:var(--bord); }
-  .poses { display:flex; gap:8px; }
-  .poses figure { flex:1; background:var(--fond); border-radius:14px; padding:6px; text-align:center; font-size:13px; color:var(--doux); }
-  .poses svg { width:100%; height:130px; }
-  dialog ol { padding-left:20px; margin:10px 0; }
-  dialog a { color:var(--accent); }
-  #objectifs { display:flex; gap:8px; margin:6px 0 14px; }
-  #objectifs button { flex:1; padding:12px 4px; background:var(--bord); }
-  #objectifs button.actif { background:var(--accent); color:var(--encre); }
-  #bas { position:sticky; bottom:-18px; background:var(--carte); padding:6px 0 4px; }
-  #commencer { width:100%; font-size:19px; padding:18px; }
-
-  #seance { position:fixed; inset:0; background:#000; z-index:2; }
-  video,canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
-  .miroir { transform:scaleX(-1); }
-  .haut { z-index:1; position:absolute; left:14px; right:14px; top:calc(env(safe-area-inset-top) + 12px); display:flex; align-items:center; justify-content:space-between; gap:10px; }
-  .puce { background:#000a; border-radius:99px; padding:10px 16px; font-weight:700; }
-  #cercle { position:absolute; top:calc(env(safe-area-inset-top) + 68px); left:14px; width:min(38vw,170px); aspect-ratio:1; border-radius:50%; display:grid; place-items:center; background:conic-gradient(var(--accent) var(--p,0%), #ffffff26 0); }
-  #cercle::before { content:''; position:absolute; inset:9px; border-radius:50%; background:#000b; }
-  #cercle div { position:relative; text-align:center; }
-  #n { font-size:min(15vw,68px); font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
-  #but { color:var(--doux); font-size:13px; }
-  .bas { z-index:1; position:absolute; left:14px; right:14px; bottom:calc(env(safe-area-inset-bottom) + 14px); display:flex; flex-direction:column; gap:10px; }
-  #aide { align-self:center; text-align:center; border-radius:18px; }
-  #aide:empty { display:none; }
-  .commandes { display:grid; grid-template-columns:1fr 1fr 1fr 1.4fr; gap:8px; }
-  .commandes button { padding:12px 4px; font-size:13px; background:#181c22e6; }
-  .commandes button.fort { background:var(--accent); }
-  #decompte { position:absolute; inset:0; display:grid; place-content:center; text-align:center; background:#0009; }
-  #decompte b { font-size:120px; color:var(--accent); line-height:1; }
-  #decompte button { margin-top:18px; }
-</style>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<main class="page" id="accueil">
-  <h1>Rep Cam</h1>
-  <p class="sous">Choisis un exercice, je compte pour toi.</p>
-  <div class="resume">
-    <div><b id="totalJour">0</b>répétitions aujourd’hui</div>
-    <div><b id="serie">0</b>jours d’affilée</div>
-  </div>
-  <button class="fort" id="auto">⚡ Mode auto<small>Enchaîne les mouvements, je les reconnais</small></button>
-  <p class="titre">Exercices</p>
-  <div id="grille"></div>
+<div id="splash" class="plein" aria-hidden="true">
+  <svg viewBox="0 0 512 512"><path d="M148 140 128 372"/><path d="M222 140 202 372"/><path d="M296 140 276 372"/><path d="M370 140 350 372"/><path d="M84 330 430 184"/></svg>
+  <b>Rep Cam</b>
+</div>
+
+<main class="ecran" id="accueil">
+  <div class="marque"><img src="icon.svg" alt="">Rep Cam</div>
+  <section class="tableau">
+    <div class="gros"><b id="totalJour">0</b><span id="butJour">/ 50</span></div>
+    <div class="jauge"><i id="jauge"></i></div>
+    <p><span id="motJour"></span><span id="serie"></span></p>
+  </section>
+  <button class="auto" id="auto"><span>Mode auto<small>Enchaîne, je reconnais les mouvements</small></span><em>▶</em></button>
+  <h3>Choisis ton exercice</h3>
+  <div class="grille" id="grille"></div>
 </main>
 
-<main class="page" id="progres" hidden>
-  <h1>Mes progrès</h1>
-  <p class="sous">Répétitions des 7 derniers jours.</p>
-  <div id="semaine"></div>
-  <div id="histo"></div>
+<main class="ecran" id="programmes" hidden>
+  <h1>Programmes</h1>
+  <p class="doux">Des séances guidées, avec repos entre les exercices.</p>
+  <h3>Prêts à faire</h3>
+  <div id="listeProg"></div>
+  <button class="pointille" id="creer">+ Composer ma séance</button>
 </main>
 
-<nav>
-  <button id="ongletAccueil" class="actif">🏋️ Exercices</button>
-  <button id="ongletProgres">📈 Progrès</button>
+<main class="ecran" id="progres" hidden>
+  <h1>Progrès</h1>
+  <div class="chiffres" id="chiffres"></div>
+  <div class="onglets-mini"><button data-j="7" class="actif">7 jours</button><button data-j="30">30 jours</button></div>
+  <div class="graphe" id="graphe"></div>
+  <h3>Records sur une journée</h3><div id="records"></div>
+  <h3>Trophées</h3><div class="trophees" id="trophees"></div>
+  <h3>Journal</h3><div id="journal"></div>
+</main>
+
+<main class="ecran" id="reglages" hidden>
+  <h1>Réglages</h1>
+  <div id="options"></div>
+  <h3>Mes données</h3>
+  <p class="doux">Tout reste sur ce téléphone. Aucune vidéo n’est enregistrée ni envoyée.</p>
+  <div class="reglage"><button id="intro">Revoir la présentation</button> <button id="effacer">Effacer mon historique</button></div>
+</main>
+
+<nav class="barre" id="barre">
+  <button data-ecran="accueil" class="actif"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 6v12M6 12h12M18 6v12M21 9v6"/></svg>Exercices</button>
+  <button data-ecran="programmes"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Programmes</button>
+  <button data-ecran="progres"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg>Progrès</button>
+  <button data-ecran="reglages"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Réglages</button>
 </nav>
 
 <dialog id="fiche">
-  <div class="tete"><h2 id="ficheNom"></h2><button class="rond" id="ficheFermer" aria-label="Fermer">✕</button></div>
+  <div class="tete"><h2 id="ficheNom"></h2><button class="rond" data-fermer aria-label="Fermer">✕</button></div>
   <div id="ficheTuto"></div>
-  <div id="bas">
-    <p class="titre" id="ficheTitre">Objectif</p>
-    <div id="objectifs"></div>
-    <button class="fort" id="commencer">▶ Commencer</button>
-  </div>
+  <div id="ficheChoix"></div>
+  <div class="pied"><button class="action" id="commencer">Commencer</button></div>
 </dialog>
 
-<section id="seance" hidden>
+<dialog id="createur">
+  <div class="tete"><h2>Ma séance</h2><button class="rond" data-fermer aria-label="Fermer">✕</button></div>
+  <p class="doux">Choisis les répétitions de chaque exercice (les secondes pour le gainage).</p>
+  <div id="createurListe"></div>
+  <div class="pied"><button class="action" id="enregistrer">Enregistrer ma séance</button></div>
+</dialog>
+
+<section id="seance" class="plein" hidden>
   <video id="video" playsinline muted></video>
   <canvas id="toile"></canvas>
   <div class="haut">
-    <button class="puce" id="quitter" aria-label="Terminer">✕</button>
-    <span class="puce" id="nom"></span>
-    <span class="puce" id="chrono">0:00</span>
+    <button class="verre" id="quitter" aria-label="Terminer">✕</button>
+    <span class="verre" id="nom"></span>
+    <span class="verre" id="chrono">0:00</span>
   </div>
-  <div id="cercle"><div><div id="n">0</div><div id="but"></div></div></div>
+  <div class="score"><b id="n">0</b><small id="but"></small></div>
+  <div class="batons" id="batons" aria-hidden="true"></div>
   <div class="bas">
-    <div class="puce" id="aide" role="status"></div>
+    <div class="verre" id="aide" role="status"></div>
     <div class="commandes">
-      <button id="camera">🔄<br>Caméra</button>
-      <button id="pause">⏸<br>Pause</button>
-      <button id="son">🔊<br>Voix</button>
-      <button id="terminer" class="fort">✓<br>Terminer</button>
+      <button id="camera">Retourner</button>
+      <button id="pause">Pause</button>
+      <button id="son">Voix</button>
+      <button id="suivant">Suivant</button>
+      <button id="terminer" class="fin">Terminer</button>
     </div>
   </div>
-  <div id="decompte" hidden><div><p>Recule, place-toi</p><b id="secondes">5</b><br><button id="passer">Je suis prêt</button></div></div>
+  <div id="voile" class="voile" hidden></div>
 </section>
 
-<dialog id="recap">
-  <div class="tete"><h2>Bravo 💪</h2></div>
-  <div id="recapContenu"></div>
-  <form method="dialog"><button class="fort" style="width:100%;margin-top:16px">OK</button></form>
-</dialog>
+<section id="resultat" class="plein" hidden></section>
+<section id="bienvenue" class="plein" hidden></section>
 
-<script type="module">
-import { EXERCICES, mesurer, Compteur } from './detect.js';
-import { htmlTuto, vignette } from './tutos.js';
-
-const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-const MODELE = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
-const $ = id => document.getElementById(id);
-const video = $('video'), toile = $('toile'), ctx = toile.getContext('2d');
-const compteur = new Compteur();
-
-let modele, traits, flux, face = 'user';
-// La séance en cours, ou null sur l'accueil.
-let s = null;
-let choix = 'squat', objectif = 0;
-
-// ---------- Mémoire ----------
-const cleJour = d => d.toLocaleDateString('sv');
-const lire = (k, defaut) => { try { return JSON.parse(localStorage.getItem(k)) ?? defaut; } catch { return defaut; } };
-const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-const histo = lire('repcam', {});
-const buts = lire('repcam-buts', {});
-let voix = lire('repcam-voix', true);
-// Le gainage se mesure en secondes : il n'entre pas dans le total des répétitions.
-const total = jour => Object.entries(histo[jour] || {}).reduce((t, [k, v]) => t + (k === 'gainage' ? 0 : v), 0);
-const unite = (ex, n) => ex === 'gainage' ? `${n} s` : String(n);
-const veille = i => { const d = new Date(); d.setDate(d.getDate() - i); return d; };
-
-// ---------- Accueil et progrès ----------
-function afficherAccueil() {
-  const auj = histo[cleJour(new Date())] || {};
-  $('totalJour').textContent = total(cleJour(new Date()));
-  let serie = 0;
-  const actif = i => Object.keys(histo[cleJour(veille(i))] || {}).length > 0;
-  for (let i = actif(0) ? 0 : 1; actif(i); i++) serie++;
-  $('serie').textContent = serie;
-  for (const b of $('grille').children) {
-    const v = auj[b.dataset.ex];
-    b.querySelector('small').textContent = v ? `${unite(b.dataset.ex, v)} aujourd’hui` : 'Voir et démarrer';
-  }
-}
-
-function afficherProgres() {
-  const jours = [6, 5, 4, 3, 2, 1, 0].map(veille);
-  const max = Math.max(1, ...jours.map(d => total(cleJour(d))));
-  $('semaine').innerHTML = jours.map(d => {
-    const t = total(cleJour(d));
-    return `<div>${t || ''}<i style="height:${t / max * 75}%"></i>${d.toLocaleDateString('fr-FR', { weekday: 'short' })}</div>`;
-  }).join('');
-  const passes = Object.keys(histo).filter(k => Object.keys(histo[k]).length).sort().reverse();
-  $('histo').innerHTML = passes.length ? passes.map(k => `<div class="jour"><h3>${new Date(k + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>${
-    Object.entries(histo[k]).filter(([ex]) => EXERCICES[ex]).map(([ex, v]) => `<div class="l"><span>${EXERCICES[ex]}</span><b>${unite(ex, Number(v) || 0)}</b></div>`).join('')
-  }</div>`).join('') : '<p class="sous">Aucune séance pour l’instant. Lance un exercice !</p>';
-}
-
-function onglet(progres) {
-  $('accueil').hidden = progres;
-  $('progres').hidden = !progres;
-  $('ongletAccueil').classList.toggle('actif', !progres);
-  $('ongletProgres').classList.toggle('actif', progres);
-  progres ? afficherProgres() : afficherAccueil();
-  scrollTo(0, 0);
-}
-$('ongletAccueil').onclick = () => onglet(false);
-$('ongletProgres').onclick = () => onglet(true);
-
-// ---------- Fiche d'un exercice ----------
-function ouvrirFiche(ex) {
-  choix = ex;
-  const auto = ex === 'auto';
-  $('ficheNom').textContent = auto ? 'Mode auto' : EXERCICES[ex];
-  $('ficheTuto').innerHTML = auto ? '<p>Enchaîne squats, pompes, fentes… Je reconnais chaque mouvement. Pour un comptage plus fiable, choisis un exercice précis.</p>' : htmlTuto(ex);
-  $('ficheTitre').hidden = $('objectifs').hidden = auto;
-  objectif = auto ? 0 : buts[ex] || 0;
-  $('objectifs').replaceChildren(...(ex === 'gainage' ? [0, 30, 60, 90] : [0, 10, 20, 30]).map(n => {
-    const b = document.createElement('button');
-    b.textContent = n ? unite(ex, n) : 'Libre';
-    b.classList.toggle('actif', n === objectif);
-    b.onclick = () => {
-      objectif = buts[ex] = n;
-      ecrire('repcam-buts', buts);
-      for (const x of $('objectifs').children) x.classList.toggle('actif', x === b);
-    };
-    return b;
-  }));
-  $('fiche').showModal();
-  $('fiche').scrollTop = 0;
-}
-$('ficheFermer').onclick = () => $('fiche').close();
-$('auto').onclick = () => ouvrirFiche('auto');
-for (const [ex, nom] of Object.entries(EXERCICES)) {
-  const b = document.createElement('button');
-  b.dataset.ex = ex;
-  b.innerHTML = `${vignette(ex)}<span>${nom.replace(' (s)', '')}</span><small></small>`;
-  b.onclick = () => ouvrirFiche(ex);
-  $('grille').append(b);
-}
-
-// ---------- Voix, écran, caméra ----------
-function dire(texte) {
-  if (!voix || !('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(texte);
-  u.lang = 'fr-FR';
-  speechSynthesis.speak(u);
-}
-
-async function charger() {
-  const { PoseLandmarker, FilesetResolver, DrawingUtils } = await import(CDN + '/vision_bundle.mjs');
-  const fichiers = await FilesetResolver.forVisionTasks(CDN + '/wasm');
-  const options = delegate => ({ baseOptions: { modelAssetPath: MODELE, delegate }, runningMode: 'VIDEO', numPoses: 1 });
-  modele = await PoseLandmarker.createFromOptions(fichiers, options('GPU'))
-    .catch(() => PoseLandmarker.createFromOptions(fichiers, options('CPU')));
-  const outils = new DrawingUtils(ctx);
-  traits = points => {
-    outils.drawConnectors(points, PoseLandmarker.POSE_CONNECTIONS, { color: '#c6f432', lineWidth: 3 });
-    outils.drawLandmarks(points, { color: '#fff', radius: 3 });
-  };
-}
-
-const couperCamera = () => { flux?.getTracks().forEach(t => t.stop()); flux = null; video.srcObject = null; };
-
-async function ouvrirCamera() {
-  if (!navigator.mediaDevices) throw new Error('la caméra exige une adresse en https');
-  couperCamera();
-  const nouveau = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: face, width: { ideal: 960 }, height: { ideal: 720 } } });
-  if (!s) return nouveau.getTracks().forEach(t => t.stop()); // séance quittée entre-temps
-  flux = nouveau;
-  video.srcObject = flux;
-  await video.play();
-  for (const e of [video, toile]) e.classList.toggle('miroir', face === 'user');
-  compteur.reset();
-}
-
-const garderEcran = () => navigator.wakeLock?.request('screen').then(v => { if (s) s.veilleur = v; else v.release(); }).catch(() => {});
-
-// Au retour dans l'appli, le téléphone a pu figer ou couper la caméra.
-document.addEventListener('visibilitychange', async () => {
-  if (document.hidden || !s || !flux) return;
-  garderEcran();
-  try {
-    if (flux.getVideoTracks()[0]?.readyState === 'ended') await ouvrirCamera();
-    else await video.play();
-  } catch { $('aide').textContent = 'Caméra interrompue : touche « Caméra ».'; }
-});
-
-// ---------- Séance ----------
-function afficherCompte() {
-  const ex = s.mode === 'auto' ? s.courant : s.mode;
-  const n = ex ? s.faits[ex] || 0 : 0;
-  $('n').textContent = n;
-  $('nom').textContent = ex ? EXERCICES[ex].replace(' (s)', '') : 'Mode auto';
-  $('but').textContent = s.objectif ? `sur ${unite(ex, s.objectif)}` : ex === 'gainage' ? 'secondes' : 'reps';
-  $('cercle').style.setProperty('--p', s.objectif ? Math.min(100, n / s.objectif * 100) + '%' : '0%');
-}
-
-function finDecompte() {
-  clearInterval(s?.minuteur);
-  $('decompte').hidden = true;
-  if (!s || s.pret) return;
-  s.pret = true;
-  compteur.reset();
-  dire('C’est parti');
-}
-
-function decompte() {
-  let reste = 5;
-  $('secondes').textContent = reste;
-  $('decompte').hidden = false;
-  s.minuteur = setInterval(() => {
-    if (--reste <= 0) return finDecompte();
-    $('secondes').textContent = reste;
-    if (reste <= 3) dire(String(reste));
-  }, 1000);
-}
-$('passer').onclick = finDecompte;
-
-function boucle(seance) {
-  if (s !== seance) return;
-  requestAnimationFrame(() => boucle(seance));
-  if (video.readyState < 2) return;
-  const t = performance.now();
-  if (s.pret && !s.pause) s.duree += Math.min(1000, t - (s.tPrec ?? t));
-  s.tPrec = t;
-  $('chrono').textContent = `${Math.floor(s.duree / 60000)}:${String(Math.floor(s.duree / 1000) % 60).padStart(2, '0')}`;
-  if (s.pause || video.currentTime === s.dernierT) return;
-  s.dernierT = video.currentTime;
-  const { videoWidth: w, videoHeight: h } = video;
-  if (toile.width !== w || toile.height !== h) { toile.width = w; toile.height = h; }
-  const res = modele.detectForVideo(video, t);
-  ctx.clearRect(0, 0, w, h);
-  const points = res.landmarks[0];
-  let m = null;
-  if (points) {
-    traits(points);
-    m = mesurer(points.map(p => ({ x: p.x * w, y: p.y * h, visibility: p.visibility })), res.worldLandmarks[0]);
-  }
-  const fait = s.pret ? compteur.ajouter(m, s.mode, t) : null;
-  $('aide').textContent = m ? (s.pret ? compteur.conseil(s.mode) || 'Je te vois 👍' : 'Je te vois 👍') : 'Recule pour que ton corps soit visible';
-  if (!fait) return;
-
-  const jour = cleJour(new Date());
-  histo[jour] ??= {};
-  histo[jour][fait] = (histo[jour][fait] || 0) + 1;
-  ecrire('repcam', histo);
-  const n = s.faits[fait] = (s.faits[fait] || 0) + 1;
-  if (n === s.objectif) dire('Objectif atteint, bravo !');
-  else if (fait !== 'gainage') dire(s.courant === fait ? String(n) : `${EXERCICES[fait]}, ${n}`);
-  else if (n % 10 === 0) dire(n + ' secondes');
-  s.courant = fait;
-  navigator.vibrate?.(n === s.objectif ? [100, 60, 100] : 40);
-  afficherCompte();
-}
-
-$('commencer').onclick = async () => {
-  $('fiche').close();
-  const seance = s = { mode: choix, objectif, faits: {}, courant: null, duree: 0, pause: false, pret: false };
-  $('seance').hidden = false;
-  $('pause').innerHTML = '⏸<br>Pause';
-  $('son').innerHTML = voix ? '🔊<br>Voix' : '🔇<br>Muet';
-  ctx.clearRect(0, 0, toile.width, toile.height);
-  afficherCompte();
-  $('chrono').textContent = '0:00';
-  $('aide').textContent = 'Chargement…';
-  dire('Prépare-toi'); // débloque la voix sur iPhone
-  try {
-    await ouvrirCamera();
-    if (!modele) await charger();
-    if (s !== seance) return;
-    garderEcran();
-    decompte();
-    boucle(seance);
-  } catch (e) {
-    if (s !== seance) return;
-    $('aide').textContent = e.name === 'NotAllowedError' ? 'Autorise la caméra pour ce site dans les réglages, puis ✕ et recommence.' : 'Erreur : ' + e.message;
-  }
-};
-
-function terminer() {
-  if (!s) return;
-  const fini = s;
-  s = null;
-  clearInterval(fini.minuteur);
-  fini.veilleur?.release().catch(() => {});
-  couperCamera();
-  window.speechSynthesis?.cancel();
-  $('seance').hidden = true;
-  onglet(false);
-  const lignes = Object.entries(fini.faits);
-  if (!lignes.length) return;
-  const secondes = Math.round(fini.duree / 1000);
-  $('recapContenu').innerHTML = lignes.map(([ex, n]) => `<div class="l"><span>${EXERCICES[ex]}</span><b>${unite(ex, n)}</b></div>`).join('')
-    + `<p class="sous">Durée : ${Math.floor(secondes / 60)} min ${secondes % 60} s</p>`;
-  $('recap').showModal();
-}
-$('terminer').onclick = $('quitter').onclick = terminer;
-
-$('pause').onclick = e => {
-  if (!s?.pret) return;
-  s.pause = !s.pause;
-  e.currentTarget.innerHTML = s.pause ? '▶<br>Reprendre' : '⏸<br>Pause';
-  compteur.reset();
-};
-$('son').onclick = e => {
-  voix = !voix;
-  ecrire('repcam-voix', voix);
-  e.currentTarget.innerHTML = voix ? '🔊<br>Voix' : '🔇<br>Muet';
-};
-$('camera').onclick = async e => {
-  if (!flux) return;
-  const b = e.currentTarget, avant = face;
-  b.disabled = true;
-  face = face === 'user' ? 'environment' : 'user';
-  try { await ouvrirCamera(); }
-  catch {
-    face = avant;
-    await ouvrirCamera().catch(err => { $('aide').textContent = 'Erreur : ' + err.message; });
-  }
-  b.disabled = false;
-};
-
-afficherAccueil();
-</script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
