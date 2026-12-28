@@ -82,8 +82,13 @@ dialog::backdrop { background:#0c1244b0; }
 .rond { width:42px; height:42px; padding:0; border-radius:50%; }
 .poses { display:flex; gap:10px; }
 .poses figure { flex:1; background:var(--carte); border-radius:18px; padding:8px; text-align:center; font-size:12px; font-weight:600; color:var(--brume); }
-.poses svg { width:100%; height:126px; }
-dialog ol { padding-left:20px; margin:14px 0 8px; }
+.poses svg { width:100%; height:110px; }
+dialog ol, dialog ul { padding-left:20px; }
+dialog li { margin-bottom:6px; }
+dialog h3 { margin:20px 0 8px; }
+.demo { background:var(--carte); border-radius:22px; padding:12px; margin-bottom:10px; text-align:center; }
+.demo svg { width:100%; height:230px; }
+.demo p { font:800 22px var(--titre); color:var(--bleu); }
 dialog a { color:var(--bleu); font-weight:700; }
 .reglage { margin-top:16px; }
 .reglage > p { font-weight:700; margin-bottom:6px; }

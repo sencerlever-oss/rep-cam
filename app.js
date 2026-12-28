@@ -1,5 +1,5 @@
 import { EXERCICES, mesurer, Compteur } from './detect.js';
-import { htmlTuto, vignette } from './tutos.js';
+import { htmlTuto, vignette, animer } from './tutos.js';
 
 const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODELE = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
@@ -95,6 +95,7 @@ function ouvrirFiche(ex) {
     rangee('Repos entre les séries', [15, 30, 60, 90], fiche.repos, v => `${v} s`, v => fiche.repos = v),
   );
   $('fiche').showModal();
+  animer($('ficheTuto'), ex);
   $('fiche').scrollTop = 0;
 }
 $('commencer').onclick = () => {
