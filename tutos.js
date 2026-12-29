@@ -9,7 +9,7 @@ const ALLONGE = { tronc: 92, cuisse: [-130, -130], tibia: [-40, -40], pied: [-90
 export const TUTOS = {
   squat: {
     muscles: 'Cuisses, fessiers, gainage du tronc.',
-    place: 'De face ou de profil, corps entier visible, à 2 ou 3 m.',
+    place: 'De trois quarts ou de face, à 2 ou 3 m, téléphone à hauteur de hanche, corps entier visible.',
     phases: ['Descends en inspirant', 'Remonte en soufflant'],
     etapes: ['Place les pieds largeur d’épaules, pointes légèrement ouvertes.', 'Gaine le ventre, poitrine sortie, regard droit devant.', 'Pousse les fesses en arrière comme pour t’asseoir, puis plie les genoux.', 'Descends jusqu’à avoir les cuisses presque parallèles au sol, genoux dans l’axe des pieds.', 'Pousse dans les talons et remonte jusqu’à tendre les jambes.'],
     erreurs: ['Talons qui décollent : recule le poids du corps.', 'Genoux qui rentrent : pousse-les vers l’extérieur.', 'Dos rond : garde la poitrine fière.'],
@@ -18,7 +18,7 @@ export const TUTOS = {
   },
   pompe: {
     muscles: 'Pectoraux, triceps, avant des épaules, abdos.', sol: true,
-    place: 'Téléphone au sol à 2 m. De profil (idéal) ou de face, tête et mains visibles.',
+    place: 'De profil, téléphone à l’horizontale, posé bas (20 à 40 cm du sol) à 2 m. Tête, mains et pieds visibles.',
     phases: ['Descends en inspirant', 'Pousse en soufflant'],
     etapes: ['Mains au sol un peu plus larges que les épaules, doigts vers l’avant.', 'Recule les pieds : épaules, hanches et chevilles forment une ligne.', 'Serre les abdos et les fesses.', 'Descends la poitrine près du sol, coudes à environ 45° du buste.', 'Pousse le sol jusqu’à tendre les bras.'],
     erreurs: ['Bas du dos qui se creuse : serre les fesses.', 'Coudes écartés à l’horizontale : rapproche-les du corps.', 'Demi-mouvement : descends jusqu’à 90° aux coudes au moins.'],
@@ -27,7 +27,7 @@ export const TUTOS = {
   },
   fente: {
     muscles: 'Cuisses, fessiers, équilibre.', alterne: true,
-    place: 'De profil uniquement.',
+    place: 'De profil, à 3 m, téléphone à hauteur de hanche. Les deux pieds restent visibles pendant le pas.',
     phases: ['Grand pas et descends', 'Pousse et reviens'],
     etapes: ['Debout, pieds largeur de hanches, mains sur les hanches ou le long du corps.', 'Fais un grand pas en avant.', 'Descends à la verticale : les deux genoux vers 90°, le genou arrière frôle le sol.', 'Garde le buste droit et le talon avant au sol.', 'Pousse sur le pied avant pour revenir, puis change de jambe.'],
     erreurs: ['Pas trop court : le genou avant part loin devant le pied.', 'Buste penché en avant : regarde droit devant.', 'Pieds alignés comme sur un fil : garde la largeur des hanches.'],
@@ -36,7 +36,7 @@ export const TUTOS = {
   },
   jack: {
     muscles: 'Cardio, mollets, épaules.', face: true, duree: 1.5,
-    place: 'De face, avec de la place au-dessus de la tête.',
+    place: 'De face, à 3 m, avec de la place au-dessus de la tête.',
     phases: ['Saute et écarte', 'Saute et resserre'],
     etapes: ['Pieds joints, bras le long du corps.', 'Saute en écartant les pieds plus large que les épaules.', 'En même temps, monte les bras sur les côtés jusqu’au-dessus de la tête.', 'Reviens d’un saut à la position de départ.', 'Atterris sur l’avant du pied, genoux souples.'],
     erreurs: ['Atterrissage jambes raides : fléchis un peu.', 'Bras à mi-hauteur : monte les mains au-dessus de la tête.', 'Bras et jambes décalés : ralentis pour les synchroniser.'],
@@ -45,7 +45,7 @@ export const TUTOS = {
   },
   genou: {
     muscles: 'Fléchisseurs de hanche, abdos, cardio.', alterne: true, duree: 1.8,
-    place: 'De face ou légèrement de côté.',
+    place: 'De face, à 2 ou 3 m, des pieds à la tête.',
     phases: ['Monte le genou', 'Repose le pied'],
     etapes: ['Debout, pieds largeur de hanches, buste droit.', 'Monte un genou jusqu’à la hauteur de la hanche.', 'Balance le bras opposé vers l’avant.', 'Repose sur l’avant du pied et enchaîne avec l’autre jambe.'],
     erreurs: ['Buste qui part en arrière : serre les abdos.', 'Genou trop bas : vise la hanche.', 'Pieds qui claquent : atterris en douceur.'],
@@ -54,7 +54,7 @@ export const TUTOS = {
   },
   abdo: {
     muscles: 'Abdominaux.', sol: true, dos: true,
-    place: 'De profil, téléphone au sol.',
+    place: 'De profil, téléphone à l’horizontale au sol, à 2 m.',
     phases: ['Enroule en soufflant', 'Redescends en inspirant'],
     etapes: ['Allonge-toi sur le dos, genoux pliés, pieds à plat.', 'Mains près des tempes, coudes ouverts.', 'Plaque le bas du dos au sol.', 'Enroule les épaules puis le haut du dos vers les genoux.', 'Redescends lentement sans relâcher le ventre.'],
     erreurs: ['Tirer sur la nuque : les mains ne font qu’accompagner.', 'Élan avec les bras : monte avec le ventre.', 'Pieds qui décollent : ralentis.'],
@@ -63,7 +63,7 @@ export const TUTOS = {
   },
   curl: {
     muscles: 'Biceps, avant-bras.', halteres: true,
-    place: 'De face, debout (le dessin est vu de côté).',
+    place: 'De trois quarts, à 2 m, des pieds à la tête (le dessin est vu de côté).',
     phases: ['Monte en soufflant', 'Descends en inspirant'],
     etapes: ['Debout, un haltère ou une bouteille dans chaque main, paumes vers l’avant.', 'Coudes collés au buste.', 'Plie les coudes et monte les mains vers les épaules.', 'Serre les biceps une seconde.', 'Descends lentement jusqu’à tendre les bras.'],
     erreurs: ['Balancer le dos : prends moins lourd.', 'Coudes qui avancent : garde-les à leur place.', 'Descente lâchée : freine le poids.'],
@@ -72,7 +72,7 @@ export const TUTOS = {
   },
   epaule: {
     muscles: 'Épaules, triceps.', face: true, halteres: true,
-    place: 'De face, mains visibles en haut.',
+    place: 'De face, à 2 ou 3 m, mains visibles bras tendus.',
     phases: ['Pousse en soufflant', 'Redescends en inspirant'],
     etapes: ['Debout, pieds largeur de hanches, abdos serrés.', 'Mains à hauteur des épaules, coudes sous les mains, avant-bras verticaux.', 'Pousse au-dessus de la tête jusqu’à tendre les bras.', 'Redescends lentement aux épaules.'],
     erreurs: ['Dos cambré : serre fesses et ventre.', 'Épaules vers les oreilles : garde la nuque longue.', 'Charge trop lourde : tu dois rester immobile.'],
@@ -81,7 +81,7 @@ export const TUTOS = {
   },
   gainage: {
     muscles: 'Abdos profonds, dos, épaules.', sol: true,
-    place: 'De profil, téléphone au sol. À choisir dans la liste.',
+    place: 'De profil, téléphone à l’horizontale au sol, à 2 m.',
     phases: ['Tiens et respire calmement'],
     etapes: ['Avant-bras au sol, coudes sous les épaules.', 'Tends les jambes, en appui sur la pointe des pieds.', 'Aligne tête, épaules, hanches et chevilles.', 'Serre le ventre et les fesses, respire lentement.', 'Arrête dès que le bas du dos se creuse.'],
     erreurs: ['Fesses trop hautes : descends le bassin.', 'Bassin qui tombe : serre le ventre.', 'Bloquer la respiration : souffle régulièrement.'],

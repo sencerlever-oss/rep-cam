@@ -87,7 +87,7 @@ const REGLES = {
   pompe(m, manuel) {
     if ((!manuel && !auSol(m)) || !ok(m.coude, m.hMains) || m.hMains < 0.1) return null;
     const face = deFace(m);
-    if (m.coude < 110 || (face && m.hMains < 0.65)) return 'effort';
+    if (face ? m.hMains < 0.65 || (m.coude < 110 && m.hMains < 1) : m.coude < 110) return 'effort';
     return m.coude > (face ? 135 : 145) && (!face || m.hMains > 0.9) ? 'depart' : null;
   },
   abdo(m) {
@@ -117,6 +117,9 @@ const REGLES = {
     return m.coude < 110 && m.coudeEp < 0.45 && m.poignetEp < 0.2 ? 'depart' : null;
   },
 };
+
+// Durée minimale entre deux répétitions (ms) : en dessous, c'est un rebond, pas un mouvement.
+const MIN = { squat: 900, pompe: 900, fente: 1200, abdo: 900, curl: 800, epaule: 900, jack: 450, genou: 300 };
 
 export class Compteur {
   constructor() { this.reset(); }
@@ -171,13 +174,17 @@ export class Compteur {
       const e = this.etats[nom] ??= { phase: null, vu: null, n: 0, debut: 0 };
       const r = nom === 'pompe' || m.hanchesVues ? regle(m, mode === nom) : null;
       e.n = r && r === e.vu ? e.n + 1 : 1;
+      if (r !== e.vu) e.depuis = t;
       e.vu = r;
-      if (!r || e.n < 2 || r === e.phase) continue; // 2 images de suite pour valider
-      const fini = e.phase === 'effort' && r === 'depart';
+      if (!r || e.n < 2 || t - e.depuis < 100 || r === e.phase) continue; // position tenue un instant
+      // Il faut être passé par le départ avant : se mettre en place ne compte pas.
+      const fini = e.arme && e.phase === 'effort' && r === 'depart';
+      if (r === 'depart') e.arme = true;
       if (r === 'effort') e.debut = t;
       e.phase = r;
       // Une seule répétition à la fois, au moins 400 ms après la précédente.
-      if (fini && !compte && t - this.dernier > 400 && t - e.debut < 8000) compte = nom;
+      // L'effort doit avoir commencé après la dernière répétition : un même geste ne compte qu'une fois.
+      if (fini && !compte && e.debut > this.dernier && t - this.dernier >= MIN[nom] && t - e.debut >= 200 && t - e.debut < 8000) compte = nom;
     }
     if (compte) this.dernier = t;
     return compte;

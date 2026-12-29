@@ -1,5 +1,5 @@
 import { EXERCICES, mesurer, Compteur } from './detect.js';
-import { htmlTuto, vignette, animer } from './tutos.js';
+import { TUTOS, htmlTuto, vignette, animer } from './tutos.js';
 
 const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODELE = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
@@ -307,6 +307,7 @@ function patienter(secondes, repos) {
   const { ex, cible } = etape();
   $('voile').hidden = false;
   $('voile').innerHTML = `<p>${repos ? 'Repos' : 'Recule et place-toi'}</p><b></b>
+    <p class="conseil-cam">${TUTOS[ex]?.place || 'Corps entier visible, de trois quarts.'}</p>
     ${repos ? `<p>Ensuite : <strong>${nom(ex)}${cible ? `, ${unite(ex, cible)}` : ''}</strong></p>${vignette(ex)}` : ''}
     <div class="rang">${repos ? '<button data-plus>+15 s</button>' : ''}<button data-go>${repos ? 'Passer le repos' : 'Je suis prêt'}</button></div>`;
   const chiffre = $('voile').querySelector('b');
@@ -340,6 +341,7 @@ function passer() {
 }
 
 async function lancer(plan, repos) {
+  if (s) return; // double appui : une seule séance à la fois
   const seance = s = { plan, repos, i: 0, serie: {}, faits: {}, courant: null, duree: 0, pause: false, pret: false };
   transition(() => { $('seance').hidden = false; });
   $('voile').hidden = true;

@@ -123,7 +123,9 @@ dialog a { color:var(--bleu); font-weight:700; }
 .commandes button { flex:1; padding:11px 2px; font-size:12px; background:#0c1244e6; color:#fff; }
 .commandes button.fin { flex:1.5; background:var(--orange); }
 .voile { position:absolute; inset:0; z-index:1; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:10px; padding:24px; background:#0c1244e8; }
-.voile > b { font:900 150px/.9 var(--titre); font-variant-numeric:tabular-nums; }
+.conseil-cam { max-width:320px; font-size:14px; opacity:.8; }
+.voile { overflow-y:auto; justify-content:safe center; }
+.voile > b { font:900 min(150px,26dvh)/.9 var(--titre); font-variant-numeric:tabular-nums; }
 .voile svg { width:190px; height:120px; --corps:#fff; }
 .voile button { background:#ffffff24; color:#fff; }
 .voile .rang { display:flex; gap:8px; }
@@ -165,3 +167,6 @@ dialog a { color:var(--bleu); font-weight:700; }
   #splash { display:none; }
   .confetti { display:none; }
 }
+#seance:has(#voile:not([hidden])) #aide { display:none; }
+.voile { padding-bottom:72px; }
+@media (max-height:500px) { .voile { gap:4px; padding-top:56px; } }

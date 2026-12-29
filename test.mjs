@@ -99,3 +99,31 @@ for (const mode of ['pompe', 'auto']) {
   assert.deepEqual(n.filter(Boolean), ['pompe', 'pompe', 'pompe'], 'pompes de face ' + mode);
 }
 console.log('pompes de face ok');
+
+// Double comptage : poses tremblantes, mise en position, mode auto.
+let graine = 7;
+const alea = () => (graine = (graine * 48271) % 2147483647) / 2147483647 - .5;
+const bruit = (img, a) => img.map(p => ({ ...p, x: p.x + alea() * a, y: p.y + alea() * a }));
+function serie(mode, images, pas = 50) {
+  const c = new Compteur(), n = [];
+  images.forEach((img, i) => { const f = c.ajouter(mesurer(img), mode, (i + 1) * pas); if (f) n.push(f); });
+  return n;
+}
+const inter = (a, b, k) => a.map((p, i) => ({ ...p, x: p.x + (b[i].x - p.x) * k, y: p.y + (b[i].y - p.y) * k }));
+const courbe = i => Math.min(1, Math.max(0, (i < 20 ? i - 5 : 35 - i) / 10));
+let echecs = 0;
+const verifier = (nom, obtenu, attendu) => { const ok = obtenu === attendu; if (!ok) echecs++; console.log(ok ? 'ok ' : 'KO ', nom, obtenu, '/', attendu); };
+for (const [nom, [a, b]] of Object.entries(cas)) {
+  const A = pose(a), B = pose(b);
+  const images = Array.from({ length: 200 }, (_, i) => bruit(inter(A, B, courbe(i % 40)), 16));
+  for (const mode of [nom, 'auto']) verifier(`bruit ${nom} ${mode === 'auto' ? 'auto' : ''}`, serie(mode, images).length, 5);
+}
+// Hésiter à mi-hauteur, autour du seuil, ne doit compter qu'une fois.
+for (const nom of ['pompe', 'squat', 'curl']) {
+  const [a, b] = cas[nom], A = pose(a), B = pose(b);
+  const hesite = [...Array(10).fill(0), 1, 1, 1, 1, 1, .2, .2, .2, .2, 1, 1, 1, 1, .2, .2, .2, .2, 1, 1, 1, 1, ...Array(10).fill(0)];
+  verifier('rebonds rapides ' + nom, serie(nom, hesite.map(k => inter(A, B, k))).length, 1);
+  // Se mettre en place (part de la position pliée) ne compte pas.
+  verifier('mise en place ' + nom, serie(nom, [...Array(10).fill(B), ...Array(10).fill(A)]).length, 0);
+}
+if (echecs) process.exitCode = 1;
