@@ -57,6 +57,9 @@ export function mesurer(img, world = img) {
     poignetEp: rel(POIGNET, EP),
     coudeEp: rel(COUDE, EP),
     chevilleHa: rel(CHEVILLE, HANCHE),
+    // Hauteur de la cuisse comparée au tibia : ~1 debout, proche de 0 en bas d'un squat, même vu de face.
+    pliJambes: [0, 1].map(s => vu(HANCHE[s]) && vu(GENOU[s]) && vu(CHEVILLE[s]) && img[CHEVILLE[s]].y > img[GENOU[s]].y
+      ? (img[GENOU[s]].y - img[HANCHE[s]].y) / (img[CHEVILLE[s]].y - img[GENOU[s]].y) : null),
     cuisses: [0, 1].map(s => vu(GENOU[s]) && vu(HANCHE[s]) ? (img[GENOU[s]].y - img[HANCHE[s]].y) / tronc : null),
     ecartPieds: chevillesVues ? Math.abs(img[27].x - img[28].x) / tronc : null,
     largeurEp: vu(11) && vu(12) ? Math.abs(img[11].x - img[12].x) / tronc : null, // grand = vu de face
@@ -75,8 +78,10 @@ const REGLES = {
   squat(m) {
     if (!debout({ ...m, chevilleHa: null }) || !ok(m.genou) || ((m.ecartPieds ?? 0) > 1 && !deFace(m))) return null;
     const g = m.genoux.filter(v => v !== null);
-    if (g.every(a => a < 120)) return 'effort';
-    return g.every(a => a > 150) ? 'depart' : null;
+    // De face, l'angle du genou est peu fiable : on regarde aussi les hanches descendre.
+    const plis = deFace(m) && ok(...m.pliJambes) ? m.pliJambes : null;
+    if (g.every(a => a < 120) || plis?.every(v => v < 0.5)) return 'effort';
+    return g.every(a => a > 150) && (!plis || plis.every(v => v > 0.75)) ? 'depart' : null;
   },
   fente(m) {
     if (m.incl > 45 || !ok(m.genou, m.ecartPieds) || deFace(m)) return null;

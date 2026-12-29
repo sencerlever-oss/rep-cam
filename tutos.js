@@ -9,7 +9,7 @@ const ALLONGE = { tronc: 92, cuisse: [-130, -130], tibia: [-40, -40], pied: [-90
 export const TUTOS = {
   squat: {
     muscles: 'Cuisses, fessiers, gainage du tronc.',
-    place: 'De trois quarts ou de face, à 2 ou 3 m, téléphone à hauteur de hanche, corps entier visible.',
+    place: 'De face ou de trois quarts, à 2 ou 3 m, téléphone à hauteur de hanche, pieds visibles.',
     phases: ['Descends en inspirant', 'Remonte en soufflant'],
     etapes: ['Place les pieds largeur d’épaules, pointes légèrement ouvertes.', 'Gaine le ventre, poitrine sortie, regard droit devant.', 'Pousse les fesses en arrière comme pour t’asseoir, puis plie les genoux.', 'Descends jusqu’à avoir les cuisses presque parallèles au sol, genoux dans l’axe des pieds.', 'Pousse dans les talons et remonte jusqu’à tendre les jambes.'],
     erreurs: ['Talons qui décollent : recule le poids du corps.', 'Genoux qui rentrent : pousse-les vers l’extérieur.', 'Dos rond : garde la poitrine fière.'],
@@ -18,7 +18,7 @@ export const TUTOS = {
   },
   pompe: {
     muscles: 'Pectoraux, triceps, avant des épaules, abdos.', sol: true,
-    place: 'De profil, téléphone à l’horizontale, posé bas (20 à 40 cm du sol) à 2 m. Tête, mains et pieds visibles.',
+    place: 'De profil, de trois quarts ou de face, téléphone bas (20 à 40 cm du sol) à 2 m. Tête et mains visibles.',
     phases: ['Descends en inspirant', 'Pousse en soufflant'],
     etapes: ['Mains au sol un peu plus larges que les épaules, doigts vers l’avant.', 'Recule les pieds : épaules, hanches et chevilles forment une ligne.', 'Serre les abdos et les fesses.', 'Descends la poitrine près du sol, coudes à environ 45° du buste.', 'Pousse le sol jusqu’à tendre les bras.'],
     erreurs: ['Bas du dos qui se creuse : serre les fesses.', 'Coudes écartés à l’horizontale : rapproche-les du corps.', 'Demi-mouvement : descends jusqu’à 90° aux coudes au moins.'],

@@ -127,3 +127,21 @@ for (const nom of ['pompe', 'squat', 'curl']) {
   verifier('mise en place ' + nom, serie(nom, [...Array(10).fill(B), ...Array(10).fill(A)]).length, 0);
 }
 if (echecs) process.exitCode = 1;
+
+// Squats de face : les genoux avancent vers la caméra, l'angle 3D reste presque droit.
+const face = k => {
+  const img = Array.from({ length: 33 }, () => ({ x: 0, y: 0, visibility: 0 }));
+  [0, 1].forEach(i => {
+    const x = 300 + (i ? 40 : -40), pt = (px, y) => ({ x: px, y, visibility: 1 });
+    img[11 + i] = pt(x, 200 + 90 * k); img[23 + i] = pt(x, 320 + 90 * k);
+    img[25 + i] = pt(x, 430); img[27 + i] = pt(x, 530);
+  });
+  return img;
+};
+const monde = face(0);
+for (const mode of ['squat', 'auto']) {
+  const c = new Compteur(); let n = 0;
+  for (let i = 0; i < 200; i++) if (c.ajouter(mesurer(bruit(face(courbe(i % 40)), 8), monde), mode, (i + 1) * 50)) n++;
+  assert.equal(n, 5, 'squats de face ' + mode);
+}
+console.log('squats de face ok');
