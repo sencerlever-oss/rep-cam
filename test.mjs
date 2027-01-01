@@ -145,3 +145,30 @@ for (const mode of ['squat', 'auto']) {
   assert.equal(n, 5, 'squats de face ' + mode);
 }
 console.log('squats de face ok');
+
+// Demi-répétition (angles interpolés, pas les positions) : pas comptée, et l'appli le dit.
+const melange = (a, b, k) => {
+  const p = {};
+  for (const cle of Object.keys(pose.defaut)) {
+    const x = a[cle] ?? pose.defaut[cle], y = b[cle] ?? pose.defaut[cle];
+    p[cle] = Array.isArray(x) ? x.map((v, i) => v + (y[i] - v) * k) : x + (y - x) * k;
+  }
+  return pose(p);
+};
+for (const [nom, part] of [['squat', .45], ['pompe', .55], ['curl', .55]]) {
+  const c = new Compteur(); let n = 0, dit = false;
+  for (let i = 0; i < 80; i++) {
+    if (c.ajouter(mesurer(melange(...cas[nom], courbe(i % 40) * part)), nom, (i + 1) * 50)) n++;
+    dit ||= /plus/.test(c.conseil(nom));
+  }
+  assert(n === 0 && dit, `demi-répétition ${nom} : ${n} ${dit}`);
+}
+// Un point qui saute sur une seule image ne compte rien.
+const saut = Array.from({ length: 60 }, (_, i) => pose(cas.curl[i % 15 === 7 ? 1 : 0]));
+assert.equal(serie('curl', saut).length, 0, 'image isolée');
+// Caméra lente (12 images/s) : toujours 5.
+for (const nom of ['squat', 'pompe', 'curl', 'fente']) {
+  const [a, b] = cas[nom], A = pose(a), B = pose(b);
+  assert.equal(serie(nom, Array.from({ length: 120 }, (_, i) => inter(A, B, courbe((i % 24) * 40 / 24))), 83).length, 5, 'lent ' + nom);
+}
+console.log('amplitude, saut isolé et caméra lente ok');

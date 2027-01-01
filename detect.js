@@ -40,6 +40,13 @@ export function mesurer(img, world = img) {
   const genoux = angles(HANCHE, GENOU, CHEVILLE);
   const coudes = angles(EP, COUDE, POIGNET);
   const hanches = angles(EP, HANCHE, GENOU);
+  // De profil, le côté caché est deviné par le modèle : on l'écarte s'il est nettement moins sûr que l'autre.
+  const fiables = (liste, A, B, C) => {
+    const q = [0, 1].map(s => liste[s] === null ? 0 : Math.min(...[A, B, C].map(I => img[I[s]].visibility ?? 1)));
+    const seuil = Math.max(...q) - 0.25;
+    return liste.map((v, s) => q[s] >= seuil ? v : null);
+  };
+  const genouxSurs = fiables(genoux, HANCHE, GENOU, CHEVILLE);
   const chevillesVues = vu(27) && vu(28);
   // Hauteurs relatives en « longueurs de tronc », positif = vers le bas.
   const rel = (I, J) => moyenne([0, 1].filter(s => vu(I[s]) && vu(J[s])).map(s => (img[I[s]].y - img[J[s]].y) / tronc));
@@ -51,9 +58,9 @@ export function mesurer(img, world = img) {
     // Hauteur des épaules au-dessus des mains, en largeurs d'épaules (utile de face).
     hMains: largeurPx && moyenne([0, 1].filter(s => vu(POIGNET[s])).map(s => (img[POIGNET[s]].y - img[EP[s]].y) / largeurPx)),
     incl: Math.atan2(Math.abs(ep.x - ha.x), ha.y - ep.y) * 180 / Math.PI, // 0 = debout, 90 = allongé
-    genoux, genou: moyenne(genoux.filter(v => v !== null)),
-    coude: moyenne(coudes.filter(v => v !== null)),
-    hanche: moyenne(hanches.filter(v => v !== null)),
+    genoux, genouxSurs, genou: moyenne(genouxSurs.filter(v => v !== null)),
+    coude: moyenne(fiables(coudes, EP, COUDE, POIGNET).filter(v => v !== null)),
+    hanche: moyenne(fiables(hanches, EP, HANCHE, GENOU).filter(v => v !== null)),
     poignetEp: rel(POIGNET, EP),
     coudeEp: rel(COUDE, EP),
     chevilleHa: rel(CHEVILLE, HANCHE),
@@ -77,7 +84,7 @@ const deFace = m => (m.largeurEp ?? 0) > 0.5;
 const REGLES = {
   squat(m) {
     if (!debout({ ...m, chevilleHa: null }) || !ok(m.genou) || ((m.ecartPieds ?? 0) > 1 && !deFace(m))) return null;
-    const g = m.genoux.filter(v => v !== null);
+    const g = m.genouxSurs.filter(v => v !== null);
     // De face, l'angle du genou est peu fiable : on regarde aussi les hanches descendre.
     const plis = deFace(m) && ok(...m.pliJambes) ? m.pliJambes : null;
     if (g.every(a => a < 120) || plis?.every(v => v < 0.5)) return 'effort';
@@ -124,16 +131,49 @@ const REGLES = {
 };
 
 // Durée minimale entre deux répétitions (ms) : en dessous, c'est un rebond, pas un mouvement.
-const MIN = { squat: 900, pompe: 900, fente: 1200, abdo: 900, curl: 800, epaule: 900, jack: 450, genou: 300 };
+const MIN = { squat: 900, pompe: 900, fente: 1200, abdo: 900, curl: 900, epaule: 900, jack: 450, genou: 300 };
+
+// Amplitude atteinte, de 0 (position de départ) à 1 (assez loin pour compter).
+const borne = v => Math.max(0, Math.min(1, v));
+const AMPLITUDE = {
+  squat(m) {
+    const g = m.genouxSurs.filter(v => v !== null);
+    const parAngle = g.length ? (170 - Math.max(...g)) / 50 : 0;
+    const parHanches = deFace(m) && ok(...m.pliJambes) ? (1 - Math.max(...m.pliJambes)) / 0.5 : 0;
+    return borne(Math.max(parAngle, parHanches));
+  },
+  pompe: m => !ok(m.coude, m.hMains) ? null : borne(deFace(m) ? (1.1 - m.hMains) / 0.45 : (165 - m.coude) / 55),
+  fente: m => m.genou === null ? null : borne((170 - Math.min(...m.genoux.filter(v => v !== null))) / 55),
+  curl: m => m.coude === null ? null : borne((165 - m.coude) / 95),
+  epaule: m => m.poignetEp === null ? null : borne((0.1 - m.poignetEp) / 0.6),
+  abdo: m => borne((90 - m.incl) / 35),
+  genou: m => ok(...m.cuisses) ? borne((1 - Math.min(...m.cuisses)) / 0.55) : null,
+};
+const PLUS = {
+  squat: 'Descends plus bas', pompe: 'Descends plus bas', fente: 'Descends plus bas', curl: 'Monte plus haut',
+  epaule: 'Tends les bras en haut', abdo: 'Monte plus haut', genou: 'Monte le genou plus haut',
+};
+
+// Médiane des trois dernières images : un point qui saute sur une seule image est ignoré.
+function mediane(trois) {
+  const med = v => v.some(x => x == null) ? v.at(-1) : [...v].sort((a, b) => a - b)[1];
+  return Object.fromEntries(Object.entries(trois.at(-1)).map(([k, v]) =>
+    [k, typeof v === 'boolean' ? v : Array.isArray(v) ? v.map((_, i) => med(trois.map(m => m[k][i]))) : med(trois.map(m => m[k]))]));
+}
 
 export class Compteur {
   constructor() { this.reset(); }
 
-  reset() { this.etats = {}; this.dernier = 0; this.lisse = null; this.tGainage = null; this.tImage = null; }
+  reset() {
+    this.etats = {}; this.dernier = 0; this.lisse = null; this.tGainage = null; this.tImage = null;
+    this.recentes = []; this.progression = 0; this.partiel = null;
+  }
 
-  lisser(m) {
-    const p = this.lisse;
-    const mix = (a, b) => a === null || b == null ? a : b + 0.5 * (a - b);
+  lisser(mesure, dt = 50) {
+    this.recentes = [...this.recentes.slice(-2), mesure];
+    const m = this.recentes.length === 3 ? mediane(this.recentes) : mesure;
+    const p = this.lisse, alpha = 1 - Math.exp(-dt / 65); // même lissage quelle que soit la cadence de la caméra
+    const mix = (a, b) => a === null || b == null ? a : b + alpha * (a - b);
     const out = {};
     for (const [k, v] of Object.entries(m)) {
       out[k] = Array.isArray(v) ? v.map((x, i) => mix(x, p?.[k][i])) : mix(v, p?.[k]);
@@ -146,6 +186,9 @@ export class Compteur {
   conseil(mode) {
     const m = this.lisse;
     if (!m || mode === 'auto' || mode === 'gainage') return '';
+    if (mode !== 'pompe' && !m.hanchesVues) return 'Recule : on doit voir tes hanches';
+    if (['squat', 'fente', 'jack', 'genou'].includes(mode) && m.ecartPieds === null) return 'Recule : on doit voir tes pieds';
+    if (this.partiel !== null && this.tImage - this.partiel < 2500) return PLUS[mode];
     const e = this.etats[mode];
     const bras = ['pompe', 'curl', 'epaule'].includes(mode);
     const v = bras ? m.coude : m.genou;
@@ -159,9 +202,10 @@ export class Compteur {
   ajouter(mesure, mode, t) {
     // Après un trou (appli en arrière-plan, caméra figée), on repart de zéro.
     if (this.tImage !== null && t - this.tImage > 1000) this.reset();
+    const dt = this.tImage === null ? 50 : t - this.tImage;
     this.tImage = t;
-    if (!mesure) { this.lisse = null; this.tGainage = null; return null; }
-    const m = this.lisser(mesure);
+    if (!mesure) { this.lisse = null; this.recentes = []; this.tGainage = null; this.progression = 0; return null; }
+    const m = this.lisser(mesure, dt);
 
     if (mode === 'gainage') {
       // Les coudes sous les épaules : on est en appui, pas simplement allongé.
@@ -192,6 +236,20 @@ export class Compteur {
       if (fini && !compte && e.debut > this.dernier && t - this.dernier >= MIN[nom] && t - e.debut >= 200 && t - e.debut < 8000) compte = nom;
     }
     if (compte) this.dernier = t;
+    if (AMPLITUDE[mode]) this.suivre(mode, m, t);
     return compte;
+  }
+
+  // Mode manuel : jauge d'amplitude, et repérage des répétitions trop courtes.
+  suivre(nom, m, t) {
+    const e = this.etats[nom], a = AMPLITUDE[nom](m);
+    const actif = e?.arme && a !== null && (nom === 'pompe' || m.hanchesVues);
+    this.progression = actif ? a : 0;
+    if (!actif || e.phase !== 'depart') { if (e) e.pic = 0; return; }
+    e.pic = Math.max(e.pic || 0, a);
+    if (a < 0.15) {
+      if (e.pic > 0.45 && e.pic < 0.9) this.partiel = t;
+      e.pic = 0;
+    }
   }
 }

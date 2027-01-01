@@ -170,3 +170,20 @@ dialog a { color:var(--bleu); font-weight:700; }
 #seance:has(#voile:not([hidden])) #aide { display:none; }
 .voile { padding-bottom:72px; }
 @media (max-height:500px) { .voile { gap:4px; padding-top:56px; } }
+
+/* Jauge d'amplitude : pleine et jaune = assez loin pour compter. */
+#profondeur { position:absolute; right:14px; top:32%; height:34%; width:16px; border-radius:99px; overflow:hidden; background:#0c124499; border:2px solid #ffffff55; pointer-events:none; }
+#profondeur i { position:absolute; inset:0; background:var(--orange,#ff6038); transform:scaleY(0); transform-origin:bottom; transition:transform 90ms linear; }
+#profondeur.bon i { background:#ffc93c; }
+#seance:has(#voile:not([hidden])) #profondeur { display:none; }
+
+.lecteur { display:flex; align-items:center; gap:10px; margin:8px 0; }
+.lecteur button { min-height:40px; min-width:78px; padding:0 12px; border:0; border-radius:12px; background:var(--bleu); color:#fff; font:600 14px inherit; font-family:inherit; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+.lecteur button:active { transform:scale(.97); }
+.lecteur button[aria-pressed="true"] { background:#ffc93c; color:#0c1244; }
+.lecteur input { flex:1; min-width:0; height:32px; accent-color:var(--bleu); }
+.demo small { color:var(--brume); font-weight:600; }
+.demo small i { display:inline-block; width:10px; height:10px; border-radius:50%; background:#ffc93c; margin-right:6px; }
+.plan { display:block; width:100%; max-width:360px; margin:0 auto; font:600 11px inherit; font-family:inherit; }
+.plan text { fill:currentColor; }
+

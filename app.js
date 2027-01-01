@@ -2,7 +2,9 @@ import { EXERCICES, mesurer, Compteur } from './detect.js';
 import { TUTOS, htmlTuto, vignette, animer } from './tutos.js';
 
 const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-const MODELE = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
+// Modèle précis par défaut ; le léger prend le relais si le téléphone ne suit pas.
+const MODELE = taille => `https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${taille}/float16/latest/pose_landmarker_${taille}.task`;
+let durees = []; // temps d'analyse des premières images
 const $ = id => document.getElementById(id);
 const video = $('video'), toile = $('toile'), ctx = toile.getContext('2d');
 const compteur = new Compteur();
@@ -240,12 +242,16 @@ function dire(texte) {
 
 let modele, dessiner, flux, face = 'user', s = null; // s : séance en cours
 
-async function charger() {
+async function charger(taille = localStorage.getItem('repcam-modele') || 'full') {
   const { PoseLandmarker, FilesetResolver, DrawingUtils } = await import(CDN + '/vision_bundle.mjs');
   const fichiers = await FilesetResolver.forVisionTasks(CDN + '/wasm');
-  const options = delegate => ({ baseOptions: { modelAssetPath: MODELE, delegate }, runningMode: 'VIDEO', numPoses: 1 });
-  modele = await PoseLandmarker.createFromOptions(fichiers, options('GPU'))
-    .catch(() => PoseLandmarker.createFromOptions(fichiers, options('CPU')));
+  const creer = t => {
+    const options = delegate => ({ baseOptions: { modelAssetPath: MODELE(t), delegate }, runningMode: 'VIDEO', numPoses: 1 });
+    return PoseLandmarker.createFromOptions(fichiers, options('GPU'))
+      .catch(() => PoseLandmarker.createFromOptions(fichiers, options('CPU')));
+  };
+  // Si le modèle précis ne se charge pas (réseau faible), le léger dépanne.
+  modele = await creer(taille).catch(() => creer('lite'));
   const outils = new DrawingUtils(ctx);
   dessiner = points => {
     outils.drawConnectors(points, PoseLandmarker.POSE_CONNECTIONS, { color: '#ff6038', lineWidth: 4 });
@@ -366,6 +372,7 @@ async function lancer(plan, repos) {
   }
 }
 
+const AMPLITUDES = ['squat', 'pompe', 'fente', 'curl', 'epaule', 'abdo', 'genou'];
 function boucle(seance) {
   if (s !== seance) return;
   requestAnimationFrame(() => boucle(seance));
@@ -379,6 +386,14 @@ function boucle(seance) {
   const { videoWidth: w, videoHeight: h } = video;
   if (toile.width !== w || toile.height !== h) { toile.width = w; toile.height = h; }
   const res = modele.detectForVideo(video, t);
+  if (durees && durees.push(performance.now() - t) === 60) {
+    const typique = durees.slice(10).sort((a, b) => a - b)[25];
+    durees = null;
+    if (typique > 90 && !localStorage.getItem('repcam-modele')) {
+      localStorage.setItem('repcam-modele', 'lite');
+      charger('lite').catch(() => {});
+    }
+  }
   ctx.clearRect(0, 0, w, h);
   const points = res.landmarks[0];
   let m = null;
@@ -387,8 +402,16 @@ function boucle(seance) {
     m = mesurer(points.map(p => ({ x: p.x * w, y: p.y * h, visibility: p.visibility })), res.worldLandmarks[0]);
   }
   const mode = etape().ex;
+  const avant = compteur.partiel;
   const fait = s.pret ? compteur.ajouter(m, mode, t) : null;
-  $('aide').textContent = !m ? 'Recule pour que ton corps soit visible' : (s.pret && compteur.conseil(mode)) || 'Je te vois';
+  const conseil = s.pret ? compteur.conseil(mode) : '';
+  $('aide').textContent = !m ? 'Recule pour que ton corps soit visible' : conseil || 'Je te vois';
+  // Répétition trop courte : le dire à voix haute, le téléphone est loin.
+  if (compteur.partiel !== null && compteur.partiel !== avant) dire(conseil.split(' · ')[0]);
+  const p = s.pret && AMPLITUDES.includes(mode) ? compteur.progression : 0;
+  $('profondeur').hidden = !(s.pret && AMPLITUDES.includes(mode));
+  $('profondeur').firstChild.style.transform = `scaleY(${p})`;
+  $('profondeur').classList.toggle('bon', p >= 0.97);
   if (fait) valider(fait);
 }
 
