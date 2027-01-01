@@ -1,7 +1,7 @@
 // Rendu 3D du personnage : modelé une fois (surface des volumes de poses.js), puis déformé par son squelette.
 import { squelette, volumes, zones, ossature, add, mul, sub, dot, cross, long, norm } from './poses.js';
 
-const TEINTES = [null, [.80, .55, .41], [.97, .34, .19], [.13, .16, .33], [.17, .25, .88], [.17, .10, .065], [.20, .10, .08], [.34, .36, .46], [.92, .93, .97]];
+const TEINTES = [null, [.80, .55, .41], [.86, .15, .17], [.24, .26, .31], [.90, .90, .88], [.17, .10, .065], [.20, .10, .08], [.50, .52, .58], [.12, .12, .14]];
 const JAUNE = [1, .76, .13];
 
 // ---- Volumes ----
@@ -150,8 +150,8 @@ const PIXELS = `precision highp float;uniform float uMode;uniform vec3 uL;unifor
 void main(){
   if(uMode>1.5){ // tapis aux coins arrondis
     vec2 d=abs(vp.xz-uTapis.xy)-uTapis.zw+.05;float s=length(max(d,0.))+min(max(d.x,d.y),0.)-.05;
-    if(s>0.)discard;gl_FragColor=vec4(.56,.63,1.,1.);return;}
-  if(uMode>.5){gl_FragColor=vec4(.012,.02,.07,.24);return;}
+    if(s>0.)discard;gl_FragColor=vec4(.105,.11,.125,1.);return;}
+  if(uMode>.5){gl_FragColor=vec4(0.,0.,0.,.38);return;}
   vec3 n=normalize(vn),v=normalize(vv);
   float dif=max(dot(n,uL),0.),emb=max((dot(n,uL)+.4)/1.4,0.),bord=pow(1.-max(dot(n,v),0.),3.);
   vec3 col=vc*(vec3(1.05,.97,.89)*mix(emb,dif,.5)*.86+mix(vec3(.30,.23,.23),vec3(.50,.54,.70),.5+.5*n.y)*vo*.82);

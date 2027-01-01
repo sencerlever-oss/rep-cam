@@ -1,6 +1,6 @@
 // Fichiers de l'app : réseau d'abord (toujours à jour), cache si hors connexion.
 // Bibliothèque, modèle et polices : cache d'abord, ils ne changent pas.
-const CACHE = 'repcam-v3';
+const CACHE = 'repcam-v4';
 const FIXES = ['cdn.jsdelivr.net', 'storage.googleapis.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', () => self.skipWaiting());

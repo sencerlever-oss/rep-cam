@@ -108,11 +108,11 @@ function plan(t) {
   return `<svg class="plan" viewBox="0 0 270 134" role="img" aria-label="Téléphone : ${t.camera.join(', ')}, à ${t.distance}">
     ${places.map(([k, nom, x, y]) => {
       const oui = t.camera.includes(k), a = Math.atan2(y - 34, x - 100) * 180 / Math.PI - 90;
-      return `<g opacity="${oui ? 1 : .3}">${oui ? `<path d="M100 34L${x} ${y}" stroke="#ff6038" stroke-width="2" stroke-dasharray="4 5"/>` : ''}
-        <rect x="-13" y="-5" width="26" height="10" rx="4" transform="translate(${x} ${y}) rotate(${a})" fill="${oui ? '#ff6038' : '#8890b5'}"/>
+      return `<g opacity="${oui ? 1 : .3}">${oui ? `<path d="M100 34L${x} ${y}" stroke="#e0282e" stroke-width="2" stroke-dasharray="4 5"/>` : ''}
+        <rect x="-13" y="-5" width="26" height="10" rx="4" transform="translate(${x} ${y}) rotate(${a})" fill="${oui ? '#e0282e' : '#8d919b'}"/>
         <text x="${k === 'face' ? x : x + 14}" y="${k === 'face' ? y + 19 : y + (k === '3/4' ? 12 : 4)}" text-anchor="${k === 'face' ? 'middle' : 'start'}">${nom}</text></g>`;
     }).join('')}
-    <ellipse cx="100" cy="34" rx="24" ry="9" fill="#3550ff"/><circle cx="100" cy="34" r="10" fill="#eaa985"/><path d="M95 43l5 9 5-9z" fill="#3550ff"/>
+    <ellipse cx="100" cy="34" rx="24" ry="9" fill="#e0282e"/><circle cx="100" cy="34" r="10" fill="#eaa985"/><path d="M95 43l5 9 5-9z" fill="#3a3f4b"/>
     <text x="64" y="38" text-anchor="end">Toi</text><text x="92" y="82" text-anchor="end">${t.distance}</text></svg>`;
 }
 

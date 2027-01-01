@@ -48,10 +48,37 @@ for (const b of $('barre').children) b.onclick = () => aller(b.dataset.ecran);
 for (const b of document.querySelectorAll('[data-fermer]')) b.onclick = () => b.closest('dialog').close();
 
 // ---------- Accueil ----------
+const ZONES = { jambes: 'Jambes', haut: 'Haut du corps', tronc: 'Tronc', cardio: 'Cardio' };
+const ZONE = { squat: 'jambes', fente: 'jambes', pompe: 'haut', curl: 'haut', epaule: 'haut', abdo: 'tronc', gainage: 'tronc', jack: 'cardio', genou: 'cardio' };
+const DISQUES = ['#e0282e', '#2b6fe0', '#f5c400', '#1faa62'];
+
+// Quatre disques de chaque côté : chaque paire vaut un quart de l'objectif du jour.
+function charger_barre(fait, but) {
+  const n = Math.min(4, Math.floor(fait / but * 4));
+  const disques = [88, 76, 64, 52].map((h, i) => [-1, 1].map(c => {
+    const x = c < 0 ? 98 - i * 19 : 206 + i * 19;
+    return `<rect x="${x}" y="${48 - h / 2}" width="16" height="${h}" rx="5" ${i < n ? `class="disque" style="--d:${c * 30}px;animation-delay:${i * 90}ms" fill="${DISQUES[i]}"` : 'class="vide"'}/>`;
+  }).join('')).join('');
+  $('charge').innerHTML = `<rect x="2" y="44" width="316" height="8" rx="4" fill="#8d919b"/><rect x="118" y="40" width="9" height="16" rx="2" fill="#c7cad1"/><rect x="193" y="40" width="9" height="16" rx="2" fill="#c7cad1"/>${disques}`;
+  $('charge').setAttribute('aria-label', `${fait} répétitions sur ${but}`);
+}
+
+$('filtres').replaceChildren(...[['', 'Tout'], ...Object.entries(ZONES)].map(([zone, titre]) => {
+  const f = document.createElement('button');
+  f.textContent = titre;
+  if (zone) f.dataset.zone = zone;
+  f.setAttribute('aria-pressed', !zone);
+  f.onclick = () => transition(() => {
+    for (const x of $('filtres').children) x.setAttribute('aria-pressed', x === f);
+    for (const c of $('grille').children) c.hidden = zone && c.dataset.zone !== zone;
+  });
+  return f;
+}));
 for (const ex of Object.keys(EXERCICES)) {
   const b = document.createElement('button');
   b.className = 'exo';
   b.dataset.ex = ex;
+  b.dataset.zone = ZONE[ex];
   b.innerHTML = `${vignette(ex)}<span>${nom(ex)}</span><small></small>`;
   b.onclick = () => ouvrirFiche(ex);
   $('grille').append(b);
@@ -62,12 +89,12 @@ function rendreAccueil() {
   const auj = histo[cle()] || {}, t = reps(auj), serie = serieEnCours();
   $('totalJour').textContent = t;
   $('butJour').textContent = `/ ${reg.butJour} reps`;
-  $('jauge').style.transform = `scaleX(${Math.min(1, t / reg.butJour)})`;
+  charger_barre(t, reg.butJour);
   $('motJour').textContent = t >= reg.butJour ? 'Objectif du jour atteint' : t ? `Encore ${reg.butJour - t} aujourd’hui` : 'Lance ta première série';
   $('serie').textContent = serie ? `${serie} jour${serie > 1 ? 's' : ''} d’affilée` : '';
   for (const b of $('grille').children) {
     const ex = b.dataset.ex;
-    b.querySelector('small').textContent = auj[ex] ? `${unite(ex, auj[ex])} aujourd’hui` : ex === 'gainage' ? 'Chronométré' : 'Compté tout seul';
+    b.querySelector('small').textContent = auj[ex] ? `${unite(ex, auj[ex])} aujourd’hui` : ZONES[ZONE[ex]];
   }
 }
 
@@ -124,6 +151,9 @@ function rendreProgrammes() {
   $('listeProg').replaceChildren(...liste.map(p => {
     const b = document.createElement('button');
     b.className = 'prog';
+    // couleur de la zone la plus travaillée du programme
+    const poids = p.plan.reduce((t, e) => (t[ZONE[e.ex]] = (t[ZONE[e.ex]] || 0) + 1, t), {});
+    b.dataset.zone = Object.keys(poids).sort((x, y) => poids[y] - poids[x])[0];
     b.innerHTML = `<span>${p.titre}</span><small>${p.info} · ${p.plan.length} séries</small><i>${minis(p.plan)}</i>`;
     b.onclick = () => lancer(p.plan, p.repos);
     return b;
@@ -254,7 +284,7 @@ async function charger(taille = localStorage.getItem('repcam-modele') || 'full')
   modele = await creer(taille).catch(() => creer('lite'));
   const outils = new DrawingUtils(ctx);
   dessiner = points => {
-    outils.drawConnectors(points, PoseLandmarker.POSE_CONNECTIONS, { color: '#ff6038', lineWidth: 4 });
+    outils.drawConnectors(points, PoseLandmarker.POSE_CONNECTIONS, { color: '#f5c400', lineWidth: 4 });
     outils.drawLandmarks(points, { color: '#fff', radius: 3 });
   };
 }
@@ -286,13 +316,12 @@ const etape = () => s.plan[s.i];
 const exo = () => etape().ex === 'auto' ? s.courant : etape().ex;
 const nSerie = () => s.serie[exo()] || 0;
 
-// Bâtonnets : un trait par répétition, le cinquième barre le paquet.
+// Un disque par série de cinq, une petite bague par répétition en plus.
 function rendreBatons(neuf) {
-  const n = exo() === 'gainage' ? 0 : nSerie();
-  const traits = ['M6 4 4 26', 'M13 4 11 26', 'M20 4 18 26', 'M27 4 25 26', 'M1 22 31 8'];
-  const paquets = Math.ceil(n / 5);
-  $('batons').innerHTML = Array.from({ length: paquets }, (_, p) => `<svg viewBox="0 0 32 30">${traits.slice(0, Math.min(5, n - p * 5)).map((d, i) =>
-    `<path d="${d}" class="${i === 4 ? 'barreur' : ''} ${neuf && p * 5 + i === n - 1 ? 'neuf' : ''}"/>`).join('')}</svg>`).slice(-12).join('');
+  const n = exo() === 'gainage' ? 0 : nSerie(), pleins = Math.floor(n / 5), reste = n % 5;
+  const dernier = neuf ? ' neuf' : '';
+  $('batons').innerHTML = Array.from({ length: pleins }, (_, i) => `<i class="${!reste && i === pleins - 1 ? dernier : ''}" style="--c:${DISQUES[i % 4]}"></i>`).slice(-12).join('')
+    + Array.from({ length: reste }, (_, i) => `<i class="petit${i === reste - 1 ? dernier : ''}"></i>`).join('');
 }
 
 function afficherCompte(neuf) {
@@ -463,7 +492,7 @@ function rendreResultat(fini, lignes) {
   for (let i = 0; i < 40; i++) {
     const c = document.createElement('i');
     c.className = 'confetti';
-    c.style.cssText = `left:${Math.random() * 100}%;background:${['#ff6038', '#ffc93c', '#fff'][i % 3]};animation-delay:${Math.random() * .6}s`;
+    c.style.cssText = `left:${Math.random() * 100}%;--c:${DISQUES[i % 4]};animation-delay:${Math.random() * .6}s`;
     c.onanimationend = () => c.remove();
     $('resultat').append(c);
   }

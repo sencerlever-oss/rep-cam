@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2436d9">
+<meta name="theme-color" content="#151618">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Rep Cam">
 <title>Rep Cam</title>
@@ -11,13 +11,13 @@
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@800;900&family=Barlow:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <div id="splash" class="plein" aria-hidden="true">
-  <svg viewBox="0 0 512 512"><path d="M148 140 128 372"/><path d="M222 140 202 372"/><path d="M296 140 276 372"/><path d="M370 140 350 372"/><path d="M84 330 430 184"/></svg>
+  <svg viewBox="0 0 320 96"><rect x="4" y="43" width="312" height="10" rx="5" fill="#8d919b"/><rect x="92" y="41" width="10" height="14" rx="2" fill="#c7cad1"/><rect x="218" y="41" width="10" height="14" rx="2" fill="#c7cad1"/><rect class="g d1" x="72" y="4" width="18" height="88" rx="6" fill="#e0282e"/><rect class="dr d1" x="230" y="4" width="18" height="88" rx="6" fill="#e0282e"/><rect class="g d2" x="52" y="11" width="18" height="74" rx="6" fill="#2b6fe0"/><rect class="dr d2" x="250" y="11" width="18" height="74" rx="6" fill="#2b6fe0"/><rect class="g d3" x="32" y="18" width="18" height="60" rx="6" fill="#f5c400"/><rect class="dr d3" x="270" y="18" width="18" height="60" rx="6" fill="#f5c400"/></svg>
   <b>Rep Cam</b>
 </div>
 
@@ -25,11 +25,12 @@
   <div class="marque"><img src="icon.svg" alt="">Rep Cam</div>
   <section class="tableau">
     <div class="gros"><b id="totalJour">0</b><span id="butJour">/ 50</span></div>
-    <div class="jauge"><i id="jauge"></i></div>
+    <svg id="charge" viewBox="0 0 320 96" role="img"></svg>
     <p><span id="motJour"></span><span id="serie"></span></p>
   </section>
-  <button class="auto" id="auto"><span>Mode auto<small>Enchaîne, je reconnais les mouvements</small></span><em>▶</em></button>
+  <button class="auto" id="auto"><span>Séance libre<small>Enchaîne, je reconnais les mouvements</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
   <h3>Choisis ton exercice</h3>
+  <div class="filtres" id="filtres" role="group" aria-label="Zone travaillée"></div>
   <div class="grille" id="grille"></div>
 </main>
 
